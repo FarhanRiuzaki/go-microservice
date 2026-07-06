@@ -3,19 +3,100 @@ _transform: true
 
 services:
   - name: auth
-    url: http://auth:8000
+    url: http://auth_upstream
     routes:
       - name: auth
         paths:
           - /auth
   - name: blog
-    url: http://blog:8000
+    url: http://blog_upstream
     routes:
       - name: blog
         paths:
-          - /blog    
+          - /blog
+  - name: comment
+    url: http://comment_upstream
+    routes:
+      - name: comment
+        paths:
+          - /comment
+
+upstreams:
+  - name: auth_upstream
+    targets:
+      - target: auth:8000
+    healthchecks:
+      active:
+        http_path: /health
+        type: http
+        healthy:
+          interval: 5
+          successes: 2
+        unhealthy:
+          interval: 5
+          http_failures: 2
+          timeouts: 2
+      passive:
+        healthy:
+          successes: 2
+        unhealthy:
+          http_failures: 3
+          timeouts: 3
+          http_statuses: [500, 502, 503]
+
+  - name: blog_upstream
+    targets:
+      - target: blog:8000
+    healthchecks:
+      active:
+        http_path: /health
+        type: http
+        healthy:
+          interval: 5
+          successes: 2
+        unhealthy:
+          interval: 5
+          http_failures: 2
+          timeouts: 2
+      passive:
+        healthy:
+          successes: 2
+        unhealthy:
+          http_failures: 3
+          timeouts: 3
+          http_statuses: [500, 502, 503]
+
+  - name: comment_upstream
+    targets:
+      - target: comment:8000
+    healthchecks:
+      active:
+        http_path: /health
+        type: http
+        healthy:
+          interval: 5
+          successes: 2
+        unhealthy:
+          interval: 5
+          http_failures: 2
+          timeouts: 2
+      passive:
+        healthy:
+          successes: 2
+        unhealthy:
+          http_failures: 3
+          timeouts: 3
+          http_statuses: [500, 502, 503]
+
 plugins:
   - name: apikey-auth-plugin
     config:
-      verification_urls: 
+      verification_urls:
         - http://auth:8000/verify/apikey
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+      per_consumer: false

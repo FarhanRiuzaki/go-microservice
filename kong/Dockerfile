@@ -27,7 +27,10 @@ ENV KONG_ADMIN_ERROR_LOG=/dev/stderr
 ENV KONG_ADMIN_LISTEN=0.0.0.0:8001
 ENV KONG_PLUGINS=bundled,apikey-auth-plugin
 ENV KONG_PLUGINSERVER_NAMES=apikey-auth-plugin
+ENV KONG_ADMIN_GUI_LISTEN=0.0.0.0:8002
+ENV KONG_ADMIN_GUI_URL=http://localhost:8002
+ENV KONG_STATUS_LISTEN=0.0.0.0:8100
 
-EXPOSE 8000 8443 8001 8444
+EXPOSE 8000 8443 8001 8444 8002 8100
 
 CMD ["sh", "-c", "export KONG_PLUGINSERVER_APIKEY_AUTH_PLUGIN_QUERY_CMD='/usr/local/bin/apikey-auth-plugin -dump' && kong start -c /etc/kong/kong.yml"]
