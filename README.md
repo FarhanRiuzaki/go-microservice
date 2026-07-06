@@ -1,566 +1,238 @@
-[![Framework](https://img.shields.io/badge/Framework-blue?label=View&logo=go)](https://github.com/afteracademy/goserve)
-![Microservices](https://img.shields.io/badge/Architecture-Microservices-orange?logo=go)
+# Go Microservices Platform
 
-<div align="center">
+![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)
+![Kong](https://img.shields.io/badge/Gateway-Kong-003459?logo=kong)
+![NATS](https://img.shields.io/badge/Messaging-NATS-27AAE1)
+![Prometheus](https://img.shields.io/badge/Monitoring-Prometheus%20%2B%20Grafana-E6522C?logo=prometheus)
+![CI](https://img.shields.io/badge/CI-per--service%20pipelines-2088FF?logo=githubactions&logoColor=white)
 
-# GoMicro - Go Microservices Architecture
+Production-grade Go microservices behind a Kong API Gateway — with NATS
+request/reply between services, database-per-service, gateway-level health
+checks and circuit breaking, a full observability stack, and per-service CI/CD.
 
-### Production-Ready Microservices with Kong Gateway & NATS
+I use this repository as a working reference for how I think production
+microservices should be built and operated: **small hardened images, no secrets
+baked into artifacts, health checks at every layer, metrics before incidents,
+and pipelines that only build what changed.**
 
-![Banner](.docs/gomicro-banner.png)
+## Engineering Highlights
 
-**A complete microservices implementation using GoServe framework, Kong API Gateway, NATS messaging, PostgreSQL, MongoDB, and Redis.**
+Things I engineered on top of the base architecture (see [Credits](#credits)),
+each verifiable in the commit history:
 
----
-[![GoServe Framework](https://img.shields.io/badge/🚀_Framework-GoServe-blue?style=for-the-badge)](https://github.com/afteracademy/goserve)
-[![API Documentation](https://img.shields.io/badge/📚_API_Docs-View_Here-blue?style=for-the-badge)](https://documenter.getpostman.com/view/1552895/2sA3dxCWsa)
-[![Docker Guide](https://img.shields.io/badge/🐳_Docker_Guide-README--DOCKER.md-green?style=for-the-badge)](README-DOCKER.md)
----
-</div>
-
-## Overview
-
-This project demonstrates a production-ready microservices architecture built with the [GoServe framework](https://github.com/afteracademy/goserve). It breaks down a monolithic blogging platform into independent services using Kong as API Gateway and NATS for inter-service communication. Each service maintains its own database and cache, showcasing true microservices best practices with service isolation, independent scaling, and fault tolerance.
-
-The architecture implements authentication, authorization, and API key validation across distributed services while maintaining clean separation of concerns and independent deployability.
-
-## Features
-
-- **GoServe Micro Framework** - Built on production-ready [GoServe v2](https://github.com/afteracademy/goserve) with microservices support
-- **Kong API Gateway** - Single entry point with custom Go plugin for API key validation
-- **NATS Messaging** - Asynchronous inter-service communication with request/reply patterns
-- **Service Isolation** - Each service with dedicated database and Redis instance
-- **PostgreSQL & MongoDB** - Auth service with PostgreSQL, Blog service with MongoDB
-- **JWT Authentication** - Token-based authentication with refresh token support
-- **Role-Based Authorization** - Fine-grained access control across services
-- **Custom Kong Plugin** - Go-based API key validation plugin
-- **Docker Compose Ready** - Multiple configurations for development, testing, and production
-- **Load Balancing** - Pre-configured setup for horizontal scaling
-- **Health Checks** - Service health monitoring and dependency management
-- **Auto Migrations** - Database schema migrations on startup
-- **Development Tools** - pgAdmin, Mongo Express, Redis Commander included
-
-## Technology Stack
-
-| Component | Technology |
-|-----------|------------|
-| **Language** | Go 1.21+ |
-| **Framework** | [GoServe v2](https://github.com/afteracademy/goserve) |
-| **API Gateway** | Kong |
-| **Message Broker** | NATS |
-| **Web Framework** | [Gin](https://github.com/gin-gonic/gin) |
-| **Auth Database** | PostgreSQL ([pgx](https://github.com/jackc/pgx)) |
-| **Blog Database** | MongoDB ([mongo-driver](https://github.com/mongodb/mongo-go-driver)) |
-| **Cache** | Redis ([go-redis](https://github.com/redis/go-redis)) |
-| **Migrations** | [golang-migrate](https://github.com/golang-migrate/migrate) |
-| **Authentication** | JWT tokens |
-| **Validation** | [validator](https://github.com/go-playground/validator) |
-| **Configuration** | Environment variables |
-
-## Quick Start
-
-### Prerequisites
-
-- Docker & Docker Compose ([Installation Guide](https://docs.docker.com/install/))
-- Go 1.21+ (for local development)
-
-### Installation
-
-**1. Clone the Repository**
-
-```bash
-git clone <your-repo-url> gomicro
-cd gomicro
-```
-
-**2. Generate RSA Keys**
-```bash
-go run .tools/rsa/keygen.go
-```
-
-**3. Create Environment Files**
-```bash
-go run .tools/copy/envs.go 
-```
-
-**4. Start with Docker Compose**
-```bash
-# Full stack with all services
-docker compose up --build
-```
-
-The API will be available at: **http://localhost:8000** (via Kong Gateway)
-
-**5. Health Check**
-```bash
-# Check Kong Gateway
-curl http://localhost:8001/status
-
-# Check NATS
-curl http://localhost:8222/varz
-```
-
-### Access Points
-
-| Service | URL | Description |
-|---------|-----|-------------|
-| **Kong Gateway** | http://localhost:8000 | API Entry Point |
-| **Kong Admin** | http://localhost:8001 | Kong Configuration |
-| **NATS Monitoring** | http://localhost:8222 | NATS Dashboard |
-| **PostgreSQL** | localhost:5432 | Auth Database |
-| **MongoDB** | localhost:27017 | Blog Database |
-| **Redis (Auth)** | localhost:6379 | Auth Cache |
-| **Redis (Blog)** | localhost:6380 | Blog Cache |
-
-**Development Tools** (with docker-compose.dev.yml):
-
-| Tool | URL | Purpose |
-|------|-----|---------|
-| **pgAdmin** | http://localhost:5050 | PostgreSQL Management |
-| **Mongo Express** | http://localhost:8082 | MongoDB Management |
-| **Redis Commander** | http://localhost:8083 | Redis Management |
-
-### Troubleshooting
-
-If you encounter issues:
-- Ensure ports 8000, 8001, 5432, 27017, 6379, 6380, 4222 are available
-- Check service logs: `docker compose logs -f [service_name]`
-- Clean slate: `docker compose down -v && docker compose up --build`
-
-For detailed setup, usage, and troubleshooting: **[README-DOCKER.md](README-DOCKER.md)**
-
-## Deployment Scenarios
-
-### 1. Full Stack Development (Recommended)
-```bash
-docker compose up --build
-```
-Starts all services with Kong, NATS, and shared databases.
-
-Adds pgAdmin, Mongo Express, and Redis Commander for database management.
-
-### 2. Individual Service Development
-```bash
-# Auth service only
-cd auth_service && docker compose up --build
-
-# Blog service only  
-cd blog_service && docker compose up --build
-```
-Runs a single service in isolation for fast iteration and debugging.
-
-### 3. Load Balanced Production
-```bash
-docker compose -f docker-compose-load-balanced.yml up --build
-```
-Runs 2 instances of each service behind Kong for production-like setup.
+| Area | What I did | Result |
+|---|---|---|
+| **Container builds** | Multi-stage Dockerfiles (golang builder → alpine runtime), dependency-layer caching, fixed non-reproducible builds (`go.sum` was excluded from build context) | Image size **1.46 GB → ~90 MB (−94%)**; code-only rebuilds in seconds |
+| **Supply-chain hygiene** | No secrets in images: `.env.example` baked as placeholder, real config injected at runtime; RSA keys mounted read-only, never copied into layers | Images are safe to push to a public registry |
+| **Gateway resilience** | Kong upstreams with **active health checks** (probing each service's `/health`) and **passive circuit breakers** (consecutive 5xx/timeouts eject the target) | Dead services are removed from rotation in ~10s; clients fail fast instead of hanging |
+| **Observability** | Prometheus scraping Kong (status listener) and NATS (exporter); Grafana auto-provisioned with an overview dashboard: upstream health, request rate, p95 latency, status codes, NATS msg rate | One dashboard answers "is anything degrading?" before users report it |
+| **Gateway operations** | Kong Manager GUI enabled (read-only under DB-less declarative config); prometheus plugin with upstream-health metrics; CLI health checker (`.tools/kong-health.sh`) | Route/upstream state is inspectable, config stays version-controlled |
+| **CI/CD** | Per-service GitHub Actions with **path filters** — a change in `blog_service/**` builds only blog. PRs run build+vet+test; merges to main also push images to ghcr tagged `sha` + `latest` | Monorepo with independent service lifecycles |
 
 ## Architecture
 
-### Microservices Design Principles
-
-This project follows microservices best practices:
-
-- **Service Isolation** - Each service has its own database and cache
-- **Independent Deployment** - Services can be deployed independently
-- **API Gateway Pattern** - Single entry point via Kong
-- **Event-Driven Communication** - NATS for async messaging
-- **Database per Service** - No shared databases
-- **Distributed Authentication** - Auth service validates tokens via NATS
-- **Health Checks** - Service health monitoring and dependency management
-
-### System Architecture
-
-**1. Without Load Balancing**
-![System Architecture](.docs/system.png)
-
-**2. With Load Balancing**
-![Load Balanced Architecture](.docs/system-load-balanced.png)
-
-### Request Flow
-
 ```
-Client → Kong Gateway → API Key Validation → Service → NATS → Response
+                        ┌──────────────────────────────────────────────┐
+                        │                Docker network                │
+                        │                                              │
+ Client ──► Kong :8000 ─┼─► auth-service ──► PostgreSQL ── Redis       │
+            │           │        ▲                                     │
+            │ API-key   │        │ NATS request/reply                  │
+            │ plugin    │        │ (authn / authz / profile)           │
+            │ (Go)      │        ▼                                     │
+            └───────────┼─► blog-service ──► MongoDB ───── Redis       │
+                        │                                              │
+                        │  NATS :4222 ◄── prometheus-nats-exporter     │
+                        │  Prometheus :9090 ──► Grafana :3000          │
+                        └──────────────────────────────────────────────┘
 ```
 
-1. **Client Request** → Kong Gateway (port 8000)
-2. **API Key Validation** → Custom Kong plugin calls `auth:8080/verify/apikey`
-3. **Route to Service** → Kong forwards to auth or blog service
-4. **Service Processing** → Business logic execution
-5. **NATS Communication** → Inter-service messaging (if needed)
-6. **Response** → Kong → Client
+**Design decisions and their reasoning:**
 
-### Authentication Flow
+- **Kong as the single entry point** — services expose no external ports.
+  Cross-cutting concerns (API-key validation via a custom Go plugin, routing,
+  health-based load balancing) live at the edge, not duplicated per service.
+- **NATS request/reply for east-west traffic** — blog-service holds no user
+  data; it asks auth-service over NATS (`auth.authentication`,
+  `auth.authorization`) and waits synchronously. Right tool for
+  "answer me now" calls; an event log (JetStream/Kafka) would be the tool for
+  async pipelines.
+- **Database per service** — auth owns PostgreSQL (relational identity data,
+  ACID), blog owns MongoDB (document-shaped content). No service reads
+  another's database; the API/message contract is the only integration point.
+- **DB-less declarative Kong** — `kong/kong.yml` is the reviewable,
+  version-controlled source of truth; no config drift between environments.
 
-- **Users & Credentials** → Stored in auth_service PostgreSQL database
-- **JWT Token Generation** → Auth service creates access/refresh tokens
-- **Token Validation** → Auth service middleware validates JWT
-- **Cross-Service Auth** → Blog service requests token validation via NATS
-- **Distributed Security** → Each service can enforce its own authentication
+## Stack
 
-### Authorization Flow
+| Component | Technology |
+|---|---|
+| Language | Go 1.25 |
+| HTTP framework | [goserve v2](https://github.com/afteracademy/goserve) (on Gin) |
+| API Gateway | Kong 3.9 + custom Go plugin (API-key verification) |
+| Inter-service messaging | NATS (request/reply, service discovery) |
+| Databases | PostgreSQL (auth) · MongoDB (blog) · Redis (cache, per service) |
+| Observability | Prometheus · Grafana · Kong status metrics · NATS exporter |
+| Auth | JWT (RSA) access/refresh tokens, role-based authorization |
+| CI/CD | GitHub Actions (path-filtered per service) → ghcr.io |
 
-- **Roles & Permissions** → Stored in auth_service PostgreSQL database
-- **Role Assignment** → Users can have multiple roles
-- **Role Validation** → Auth service middleware checks permissions
-- **Cross-Service Authorization** → Blog service requests role validation via NATS
-- **Fine-Grained Control** → Each service decides which endpoints require which roles
+## Quick Start
 
-> **Design Philosophy**: This distributed authentication/authorization gives each service autonomy to define public, protected, and restricted APIs independently while maintaining centralized user management.
+Prerequisites: Docker + Docker Compose.
 
-### Service Communication
+```bash
+git clone https://github.com/FarhanRiuzaki/go-microservice.git
+cd go-microservice
 
-**Synchronous (HTTP)**
-- Client ↔ Kong Gateway
-- Kong ↔ Services (routing)
-- Kong Plugin ↔ Auth Service (API key validation)
+# 1. Generate RSA keys for JWT signing (not committed by design)
+go run .tools/rsa/keygen.go
 
-**Asynchronous (NATS)**
-- Blog Service → Auth Service (token validation)
-- Blog Service → Auth Service (role verification)
-- Event-driven messaging between services
+# 2. Create env files from templates
+go run .tools/copy/envs.go
 
-### Network Architecture
+# 3. Start everything
+docker compose up -d --build
+```
 
-- **Custom Bridge Network** (`gomicro-network`) for service discovery
-- **Container Names** as DNS (postgres, mongo, redis-auth, redis-blog, nats)
-- **Internal Communication** via container names (no external IPs)
-- **External Access** only via Kong Gateway
-- **Database Access** exposed for development (can be restricted in production)
+### Access points
+
+| Endpoint | URL | Notes |
+|---|---|---|
+| **API (Kong Gateway)** | http://localhost:8000 | `/auth/*`, `/blog/*` |
+| Kong Admin API | http://localhost:8001 | `curl :8001/upstreams/blog_upstream/health` |
+| Kong Manager (GUI) | http://localhost:8002 | read-only (DB-less mode) |
+| **Grafana** | http://localhost:3000 | dashboard: *GoMicro Overview* |
+| Prometheus | http://localhost:9090 | targets: kong, nats |
+| NATS monitoring | http://localhost:8222 | `/varz`, `/connz` |
+
+### Verify the system
+
+```bash
+# service health through the gateway
+curl http://localhost:8000/auth/health
+curl http://localhost:8000/blog/health
+
+# upstream health as Kong sees it
+.tools/kong-health.sh
+
+# live services registered on NATS
+docker run --rm --network gomicro_gomicro-network natsio/nats-box \
+  nats micro list -s nats://nats:4222
+```
+
+### Load-balanced variant
+
+```bash
+docker compose -f docker-compose-load-balanced.yml up --build
+```
+
+Two instances of each service behind Kong upstreams with health-checked
+round-robin.
+
+## Request Flows
+
+**North-south (client → service):**
+
+```
+Client → Kong :8000 → API-key plugin (Go) → route by path → service → response
+```
+
+**East-west (service → service):** blog-service receives a request carrying a
+JWT. It does not validate tokens itself — it sends the token over NATS to
+auth-service and gets back the user (or an error). Authorization (role checks)
+works the same way. Each service decides which of its endpoints are public,
+authenticated, or role-restricted, while user management stays centralized.
+
+**Failure behavior:** if a service dies, Kong's active probe marks the
+upstream unhealthy within seconds and stops routing to it (fail fast).
+The passive circuit breaker does the same based on real traffic
+(consecutive 5xx/timeouts). Restart policy brings the container back;
+when probes pass again the target re-enters rotation automatically.
 
 ## Project Structure
 
 ```
-gomicro/
-├── auth_service/              # Authentication & Authorization Service
-│   ├── api/
-│   │   ├── auth/             # Auth endpoints (signup, signin, refresh)
-│   │   │   ├── dto/          # Request/response DTOs
-│   │   │   ├── message/      # NATS message definitions
-│   │   │   ├── middleware/   # Auth & authorization middleware
-│   │   │   └── model/        # PostgreSQL models
-│   │   └── user/             # User management endpoints
-│   ├── cmd/main.go           # Service entry point
-│   ├── migrations/           # PostgreSQL migrations
-│   ├── startup/              # Server initialization
-│   └── docker-compose.yml    # Standalone development
-│
-├── blog_service/              # Blog Management Service
-│   ├── api/
-│   │   ├── author/           # Author-specific blog operations
-│   │   ├── blog/             # Blog CRUD operations
-│   │   ├── blogs/            # Blog listing & search
-│   │   └── editor/           # Editorial operations
-│   ├── cmd/main.go           # Service entry point
-│   ├── startup/              # Server initialization & indexes
-│   └── docker-compose.yml    # Standalone development
-│
-├── kong/                      # API Gateway Configuration
-│   ├── kong.yml              # Kong declarative config
-│   ├── kong-load-balanced.yml # Load balanced config
-│   └── apikey_auth_plugin/   # Custom Go plugin for API key validation
-│
-├── docker-compose.yml         # Full stack orchestration
-├── docker-compose.dev.yml     # Development tools
-├── docker-compose-load-balanced.yml # Production setup
-└── README-DOCKER.md          # Detailed Docker documentation
+├── auth_service/            # identity: signup/signin, JWT, roles, API keys
+│   ├── api/<feature>/       #   controller / service / dto / model per feature
+│   ├── startup/             #   wiring: server, module (DI), migrations
+│   ├── migrations/          #   PostgreSQL schema migrations
+│   └── Dockerfile           #   multi-stage: builder → alpine (~90MB)
+├── blog_service/            # content: blogs, authors, editorial workflow
+│   ├── api/<feature>/
+│   ├── startup/             #   + Mongo index bootstrap
+│   └── Dockerfile
+├── kong/
+│   ├── kong.yml             # declarative config: routes, upstreams, health checks
+│   └── apikey_auth_plugin/  # custom Kong plugin written in Go
+├── monitoring/
+│   ├── prometheus.yml       # scrape config (kong, nats-exporter)
+│   └── grafana/             # auto-provisioned datasource + dashboard
+├── .github/workflows/       # per-service CI with path filters
+├── .tools/                  # keygen, env bootstrap, kong-health.sh
+└── docker-compose.yml       # full stack: services, DBs, NATS, monitoring
 ```
 
-### Service Directories
+Each service follows the same internal layout — `api/<feature>/{controller,service,dto,model}`
+with dependencies wired explicitly in `startup/module.go` (constructor
+injection, interfaces for testability).
 
-| Directory | Purpose |
-|-----------|---------|
-| **api/** | Feature-based API implementations |
-| **cmd/** | Application entry point (main.go) |
-| **common/** | Shared code across APIs |
-| **config/** | Environment configuration |
-| **keys/** | RSA keys for JWT signing |
-| **migrations/** | Database migration files (auth service) |
-| **startup/** | Server, DB, Redis, NATS initialization |
-| **utils/** | Utility functions |
+## Code Tour
 
-### Helper Directories
-
-| Directory | Purpose |
-|-----------|---------|
-| **.extra/** | Database init scripts, documentation, assets |
-| **.tools/** | RSA key generator, env file copier |
-| **.vscode/** | Editor configuration, debug settings |
-| **.docs/** | Architecture diagrams, banners |
-
-## Code Examples
-
-### NATS Message Definition
-
-Create message types for inter-service communication:
+The pattern for a controller that serves both HTTP and NATS
+(`auth_service/api/auth/controller.go`):
 
 ```go
-package message
-
-type TokenValidation struct {
-  AccessToken string `json:"accessToken,omitempty"`
-}
-
-func NewTokenValidation(token string) *TokenValidation {
-  return &TokenValidation{
-    AccessToken: token,
-  }
-}
-```
-
-### Controller with NATS Endpoints
-
-Controllers implement `micro.Controller` to handle both HTTP and NATS requests:
-
-```go
-package auth
-
-import (
-  "github.com/gin-gonic/gin"
-  "gomicro/auth-service/api/auth/message"
-  "github.com/afteracademy/goserve/v2/micro"
-  "github.com/afteracademy/goserve/v2/network"
-)
-
-type controller struct {
-  micro.Controller
-  service Service
-}
-
-func NewController(
-  authMFunc network.AuthenticationProvider,
-  authorizeMFunc network.AuthorizationProvider,
-  service Service,
-) micro.Controller {
-  return &controller{
-    Controller: micro.NewController("/auth", authMFunc, authorizeMFunc),
-    service:    service,
-  }
-}
-
-// MountNats - Endpoints other services can call via NATS
-func (c *controller) MountNats(group micro.NatsGroup) {
-  group.AddEndpoint("validate.token", micro.NatsHandlerFunc(c.validateTokenHandler))
-  group.AddEndpoint("validate.role", micro.NatsHandlerFunc(c.validateRoleHandler))
-}
-
-// MountRoutes - HTTP endpoints for clients
+// HTTP endpoints for clients (mounted under Kong route)
 func (c *controller) MountRoutes(group *gin.RouterGroup) {
-  group.POST("/signup/basic", c.signupBasicHandler)
-  group.POST("/signin/basic", c.signinBasicHandler)
-  group.POST("/token/refresh", c.Authentication(), c.tokenRefreshHandler)
-  group.DELETE("/logout", c.Authentication(), c.logoutHandler)
+    group.POST("/signup/basic", c.signUpBasicHandler)
+    group.POST("/signin/basic", c.signInBasicHandler)
 }
 
-func (c *controller) validateTokenHandler(req micro.NatsRequest) {
-  var msg message.TokenValidation
-  if err := req.DecodeData(&msg); err != nil {
-    micro.SendNatsErrorMessage(err)
-    return
-  }
-  
-  user, err := c.service.ValidateToken(msg.AccessToken)
-  if err != nil {
-    micro.SendNatsErrorMessage(err)
-    return
-  }
-  
-  micro.SendNatsMessage(user)
-}
-
-// HTTP handlers...
-func (c *controller) signupBasicHandler(ctx *gin.Context) {
-  // Implementation...
+// NATS endpoints other services can call
+func (c *controller) MountNats(group micro.NatsGroup) {
+    group.AddEndpoint("authentication", micro.NatsHandlerFunc(c.authenticationHandler))
+    group.AddEndpoint("authorization", micro.NatsHandlerFunc(c.authorizationHandler))
 }
 ```
 
-**Key Components:**
-- `MountNats()` - Defines NATS endpoints for inter-service calls
-- `MountRoutes()` - Defines HTTP endpoints for client requests
-- `micro.Controller` - Interface for microservice controllers
-
-### Service with NATS Communication
-
-Services use `micro.RequestNats` to call other services via NATS messaging:
+And the consuming side — blog-service calling auth over NATS with a typed
+request/reply (`blog_service/api/auth/service.go`):
 
 ```go
-package blog
-
-import (
-  authmsg "gomicro/auth-service/api/auth/message"
-  "github.com/afteracademy/goserve/v2/micro"
-  "github.com/afteracademy/goserve/v2/mongo"
-  "github.com/afteracademy/goserve/v2/redis"
-)
-
-const NATS_AUTH_VALIDATE_TOKEN = "auth.validate.token"
-const NATS_AUTH_VALIDATE_ROLE = "auth.validate.role"
-
-type Service interface {
-  ValidateUserToken(token string) (*authmsg.User, error)
-  ValidateUserRole(userId, roleCode string) (bool, error)
-  // ... other blog operations
-}
-
-type service struct {
-  natsClient       micro.NatsClient
-  blogQueryBuilder mongo.QueryBuilder[model.Blog]
-  blogCache        redis.Cache[dto.BlogInfo]
-}
-
-func NewService(
-  db mongo.Database, 
-  store redis.Store, 
-  natsClient micro.NatsClient,
-) Service {
-  return &service{
-    natsClient:       natsClient,
-    blogQueryBuilder: mongo.NewQueryBuilder[model.Blog](db, model.CollectionName),
-    blogCache:        redis.NewCache[dto.BlogInfo](store),
-  }
-}
-
-// Call auth service via NATS to validate token
-func (s *service) ValidateUserToken(token string) (*authmsg.User, error) {
-  request := authmsg.NewTokenValidation(token)
-  
-  // Send request to auth service via NATS and wait for response
-  user, err := micro.RequestNats[authmsg.TokenValidation, authmsg.User](
-    s.natsClient, 
-    NATS_AUTH_VALIDATE_TOKEN, 
-    request,
-  )
-  
-  if err != nil {
-    return nil, err
-  }
-  
-  return user, nil
-}
-
-// Call auth service via NATS to validate role
-func (s *service) ValidateUserRole(userId, roleCode string) (bool, error) {
-  request := authmsg.NewRoleValidation(userId, roleCode)
-  
-  result, err := micro.RequestNats[authmsg.RoleValidation, authmsg.RoleResult](
-    s.natsClient,
-    NATS_AUTH_VALIDATE_ROLE,
-    request,
-  )
-  
-  if err != nil {
-    return false, err
-  }
-  
-  return result.HasRole, nil
+func (s *service) Authenticate(token string) (*message.User, error) {
+    msg := message.NewText(token)
+    return micro.RequestNats[message.Text, message.User](
+        s.natsClient, "auth.authentication", msg)
 }
 ```
 
-**Key Features:**
-- **Type-Safe NATS Calls** - Generic `RequestNats[Request, Response]`
-- **Async Communication** - Non-blocking inter-service messaging
-- **Error Handling** - Proper error propagation across services
-- **Distributed Auth** - Services don't need auth logic, just call auth service
+The NATS topic is `<service-name>.<endpoint>` — service names come from env
+(`NATS_SERVICE_NAME`), which also powers NATS service discovery
+(`nats micro list`).
 
-### NATS Client Setup
+## CI/CD
 
-Initialize NATS client in service startup:
+Each service has its own workflow triggered **only by changes under its path**:
 
-```go
-package startup
+- Pull request → `go build` + `go vet` + `go test`
+- Merge to `main` → additionally build the Docker image and push to
+  `ghcr.io/<repo>/<service>` tagged with the commit SHA and `latest`
 
-import (
-  "time"
-  "github.com/afteracademy/goserve/v2/micro"
-)
+One repository, independent deploy lifecycles — a change to `blog_service/`
+never rebuilds or redeploys auth.
 
-func SetupNats(env *config.Env) micro.NatsClient {
-  natsConfig := micro.Config{
-    NatsUrl:            env.NatsUrl,            // "nats://nats:4222"
-    NatsServiceName:    env.NatsServiceName,    // "auth" or "blog"
-    NatsServiceVersion: env.NatsServiceVersion, // "1.0.0"
-    Timeout:            time.Second * 10,
-  }
+## Credits
 
-  return micro.NewNatsClient(&natsConfig)
-}
-```
-
-> **NATS Documentation**: GoServe wraps [nats-io/nats.go](https://github.com/nats-io/nats.go/blob/main/micro/README.md) for simplified microservice patterns.
-
-## Migration Guide
-
-### From GoServe Monolith to Microservices
-
-If you're coming from the [GoServe](https://github.com/afteracademy/goserve) monolithic framework:
-
-| Monolithic | Microservices | Change |
-|-----------|---------------|---------|
-| `network.Module[T]` | `micro.Module[T]` | Module initialization |
-| `network.NewRouter()` | `micro.NewRouter()` | Router creation |
-| `network.BaseController` | `micro.BaseController` | Base controller interface |
-| `network.Controller` | `micro.Controller` | Controller interface |
-| N/A | `MountNats(group)` | NATS endpoint registration |
-
-**New Capabilities:**
-- `micro.NatsClient` - NATS client for inter-service communication
-- `micro.RequestNats[Req, Res]()` - Type-safe NATS request/response
-- `micro.NatsHandlerFunc` - NATS message handlers
-- `MountNats()` - Register NATS endpoints alongside HTTP routes
-
-## API Documentation
-
-<div align="center">
-
-[![API Documentation](https://img.shields.io/badge/📚_View_Full_API_Documentation-blue?style=for-the-badge)](https://documenter.getpostman.com/view/1552895/2sA3dxCWsa)
-
-Complete API documentation with authentication flows, request/response examples, and microservices patterns
-
-</div>
-
-## Related Projects
-
-Explore the GoServe ecosystem:
-
-1. **[GoServe Framework](https://github.com/afteracademy/goserve)**  
-   Core framework with PostgreSQL, MongoDB, Redis, and NATS support
-
-2. **[PostgreSQL API Server](https://github.com/afteracademy/goserve-example-api-server-postgres)**  
-   Monolithic REST API with PostgreSQL and clean architecture
-
-3. **[MongoDB API Server](https://github.com/afteracademy/goserve-example-api-server-mongo)**  
-   Complete REST API with MongoDB implementation
-
-4. **[GoServeGen CLI](https://github.com/afteracademy/goservegen)**  
-   Code generator for scaffolding new projects and APIs
-
-## Contributing
-
-We welcome contributions! Please feel free to:
-
-- **Fork** the repository
-- **Open** issues for bugs or feature requests
-- **Submit** pull requests with improvements
-- **Share** your feedback and suggestions
+The base architecture (goserve framework usage, auth/blog domain split, Kong
+API-key plugin concept) comes from
+[afteracademy/gomicro](https://github.com/afteracademy/gomicro) by Janishar Ali
+(Apache 2.0) — an excellent reference implementation. This repository is my
+substantially modified fork: re-modularized import paths, hardened container
+builds, gateway health checking and circuit breaking, the full monitoring
+stack, per-service CI/CD, and operational tooling. See
+[Engineering Highlights](#engineering-highlights) and the commit history for
+the delta.
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
-## Support This Project
-
-If you find this project useful, please consider:
-
-- **Starring** ⭐ this repository
-- **Sharing** with the Go community
-- **Contributing** improvements
-- **Reporting** bugs and issues
-- **Writing** articles about your experience
-
----
-
-<div align="center">
-
-[GoServe Framework](https://github.com/afteracademy/goserve) • [API Documentation](https://documenter.getpostman.com/view/1552895/2sA3dxCWsa) • [Docker Guide](README-DOCKER.md)
-
-</div>
+Apache License 2.0 — see [LICENSE](LICENSE).
