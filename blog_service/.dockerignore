@@ -44,7 +44,6 @@ dist/
 Dockerfile
 
 # Dependency management files
-go.sum
 
 # Any other files you want to exclude
 .DS_Store 

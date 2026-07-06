@@ -10,6 +10,7 @@ services:
       - "8443:8443"
       - "8001:8001"
       - "8444:8444"
+      - "8002:8002"
     depends_on:
       - auth
       - blog
@@ -23,6 +24,9 @@ services:
     restart: unless-stopped
     env_file:
       - ./auth_service/.env
+    volumes:
+      # RSA keys di-mount saat runtime, tidak di-bake ke image
+      - ./auth_service/keys:/home/gouser/project/keys:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 5s
@@ -202,6 +206,48 @@ services:
     networks:
       - gomicro-network
 
+  # ── Monitoring stack ──────────────────────────────────────
+  nats-exporter:
+    image: natsio/prometheus-nats-exporter:latest
+    restart: unless-stopped
+    command: ["-varz", "-connz", "-subz", "-routez", "http://nats:8222"]
+    depends_on:
+      - nats
+    networks:
+      - gomicro-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - kong
+      - nats-exporter
+    networks:
+      - gomicro-network
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=changeit
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - gomicro-network
+
 networks:
   gomicro-network:
     driver: bridge
@@ -211,3 +257,5 @@ volumes:
   mongo-data:
   redis-auth-data:
   redis-blog-data:
+  prometheus-data:
+  grafana-data:

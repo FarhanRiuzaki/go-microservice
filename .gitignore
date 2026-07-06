@@ -38,3 +38,8 @@ __debug*
 
 build
  
+# mega-sdd plugin state
+.mega-sdd/
+
+# kong plugin build artifact
+kong/apikey_auth_plugin/kong
