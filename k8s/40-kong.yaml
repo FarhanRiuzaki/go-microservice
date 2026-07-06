@@ -17,6 +17,11 @@ spec:
           # kong.yml inside the image targets auth:8000 / blog:8000 — those resolve
           # to the K8s Services of the same name in this namespace.
           image: ghcr.io/farhanriuzaki/go-microservice/kong:latest
+          env:
+            # default "auto" spawns one worker per CPU core and blows the
+            # memory limit on many-core nodes; 2 is plenty for this stack
+            - name: KONG_NGINX_WORKER_PROCESSES
+              value: "2"
           ports:
             - containerPort: 8000 # proxy
             - containerPort: 8001 # admin api (cluster-internal only)
