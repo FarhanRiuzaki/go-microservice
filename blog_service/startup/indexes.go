@@ -1,7 +1,7 @@
 package startup
 
 import (
-	blog "github.com/afteracademy/gomicro/blog-service/api/blog/model"
+	blog "gomicro/blog-service/api/blog/model"
 	"github.com/afteracademy/goserve/v2/mongo"
 )
 

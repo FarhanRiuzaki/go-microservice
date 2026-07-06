@@ -1,11 +1,11 @@
 package auth
 
 import (
-	"github.com/afteracademy/gomicro/auth-service/api/auth/dto"
-	"github.com/afteracademy/gomicro/auth-service/api/auth/message"
-	"github.com/afteracademy/gomicro/auth-service/api/user"
-	"github.com/afteracademy/gomicro/auth-service/common"
-	"github.com/afteracademy/gomicro/auth-service/utils"
+	"gomicro/auth-service/api/auth/dto"
+	"gomicro/auth-service/api/auth/message"
+	"gomicro/auth-service/api/user"
+	"gomicro/auth-service/common"
+	"gomicro/auth-service/utils"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/afteracademy/goserve/v2/network"
 	"github.com/gin-gonic/gin"

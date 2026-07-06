@@ -3,8 +3,8 @@ package common
 import (
 	"errors"
 
-	authModel "github.com/afteracademy/gomicro/auth-service/api/auth/model"
-	userModel "github.com/afteracademy/gomicro/auth-service/api/user/model"
+	authModel "gomicro/auth-service/api/auth/model"
+	userModel "gomicro/auth-service/api/user/model"
 	"github.com/gin-gonic/gin"
 )
 

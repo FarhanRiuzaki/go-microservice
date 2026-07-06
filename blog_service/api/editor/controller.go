@@ -1,8 +1,8 @@
 package editor
 
 import (
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
-	"github.com/afteracademy/gomicro/blog-service/common"
+	"gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/common"
 	coredto "github.com/afteracademy/goserve/v2/dto"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/afteracademy/goserve/v2/network"

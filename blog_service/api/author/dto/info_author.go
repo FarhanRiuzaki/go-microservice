@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/auth/message"
 	"github.com/afteracademy/goserve/v2/utility"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"

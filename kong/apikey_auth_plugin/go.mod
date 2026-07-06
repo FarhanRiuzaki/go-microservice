@@ -1,4 +1,4 @@
-module github.com/afteracademy/gomicro/kong
+module gomicro/kong
 
 go 1.25.6
 

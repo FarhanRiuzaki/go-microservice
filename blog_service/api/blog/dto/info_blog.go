@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/afteracademy/gomicro/blog-service/api/blog/model"
+	"gomicro/blog-service/api/blog/model"
 	"github.com/afteracademy/goserve/v2/utility"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )

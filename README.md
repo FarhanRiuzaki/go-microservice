@@ -1,5 +1,5 @@
 [![Framework](https://img.shields.io/badge/Framework-blue?label=View&logo=go)](https://github.com/afteracademy/goserve)
-[![Microservices](https://img.shields.io/badge/Architecture-Microservices-orange?logo=go)](https://github.com/afteracademy/gomicro)
+![Microservices](https://img.shields.io/badge/Architecture-Microservices-orange?logo=go)
 
 <div align="center">
 
@@ -10,8 +10,6 @@
 ![Banner](.docs/gomicro-banner.png)
 
 **A complete microservices implementation using GoServe framework, Kong API Gateway, NATS messaging, PostgreSQL, MongoDB, and Redis.**
-
-[![Documentation](https://img.shields.io/badge/📚_Read_Documentation-goserve.afteracademy.com-blue?style=for-the-badge)](http://goserve.afteracademy.com)
 
 ---
 [![GoServe Framework](https://img.shields.io/badge/🚀_Framework-GoServe-blue?style=for-the-badge)](https://github.com/afteracademy/goserve)
@@ -71,7 +69,7 @@ The architecture implements authentication, authorization, and API key validatio
 **1. Clone the Repository**
 
 ```bash
-git clone https://github.com/afteracademy/gomicro.git
+git clone <your-repo-url> gomicro
 cd gomicro
 ```
 
@@ -319,7 +317,7 @@ package auth
 
 import (
   "github.com/gin-gonic/gin"
-  "github.com/afteracademy/gomicro/auth_service/api/auth/message"
+  "gomicro/auth-service/api/auth/message"
   "github.com/afteracademy/goserve/v2/micro"
   "github.com/afteracademy/goserve/v2/network"
 )
@@ -389,7 +387,7 @@ Services use `micro.RequestNats` to call other services via NATS messaging:
 package blog
 
 import (
-  authmsg "github.com/afteracademy/gomicro/auth_service/api/auth/message"
+  authmsg "gomicro/auth-service/api/auth/message"
   "github.com/afteracademy/goserve/v2/micro"
   "github.com/afteracademy/goserve/v2/mongo"
   "github.com/afteracademy/goserve/v2/redis"
@@ -536,14 +534,6 @@ Explore the GoServe ecosystem:
 4. **[GoServeGen CLI](https://github.com/afteracademy/goservegen)**  
    Code generator for scaffolding new projects and APIs
 
-## Articles & Tutorials
-
-Learn the concepts behind this project:
-
-- [How to Create Microservices — A Practical Guide Using Go](https://afteracademy.com/article/how-to-create-microservices-a-practical-guide-using-go)
-- [How to Architect Good Go Backend REST API Services](https://afteracademy.com/article/how-to-architect-good-go-backend-rest-api-services)
-- [Implement JSON Web Token (JWT) Authentication using AccessToken and RefreshToken](https://afteracademy.com/article/implement-json-web-token-jwt-authentication-using-access-token-and-refresh-token)
-
 ## Contributing
 
 We welcome contributions! Please feel free to:
@@ -552,12 +542,6 @@ We welcome contributions! Please feel free to:
 - **Open** issues for bugs or feature requests
 - **Submit** pull requests with improvements
 - **Share** your feedback and suggestions
-
-## Learn More
-
-Subscribe to **AfterAcademy** on YouTube for in-depth tutorials and microservices concepts:
-
-[![YouTube](https://img.shields.io/badge/YouTube-Subscribe-red?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@afteracad)
 
 ## License
 
@@ -577,8 +561,6 @@ If you find this project useful, please consider:
 
 <div align="center">
 
-**Built with ❤️ by [AfterAcademy](https://github.com/afteracademy)**
-
-[GoServe Framework](https://github.com/afteracademy/goserve) • [API Documentation](https://documenter.getpostman.com/view/1552895/2sA3dxCWsa) • [Docker Guide](README-DOCKER.md) • [Articles](https://afteracademy.com) • [YouTube](https://www.youtube.com/@afteracad)
+[GoServe Framework](https://github.com/afteracademy/goserve) • [API Documentation](https://documenter.getpostman.com/view/1552895/2sA3dxCWsa) • [Docker Guide](README-DOCKER.md)
 
 </div>

@@ -3,8 +3,8 @@ package user
 import (
 	"context"
 
-	"github.com/afteracademy/gomicro/auth-service/api/user/dto"
-	"github.com/afteracademy/gomicro/auth-service/api/user/model"
+	"gomicro/auth-service/api/user/dto"
+	"gomicro/auth-service/api/user/model"
 	"github.com/afteracademy/goserve/v2/network"
 	"github.com/afteracademy/goserve/v2/postgres"
 	"github.com/google/uuid"

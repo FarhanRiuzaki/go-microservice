@@ -3,7 +3,7 @@ package startup
 import (
 	"net/http/httptest"
 
-	"github.com/afteracademy/gomicro/auth-service/config"
+	"gomicro/auth-service/config"
 	"github.com/afteracademy/goserve/v2/micro"
 )
 

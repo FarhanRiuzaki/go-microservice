@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/auth/message"
 	"github.com/afteracademy/goserve/v2/mongo"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"

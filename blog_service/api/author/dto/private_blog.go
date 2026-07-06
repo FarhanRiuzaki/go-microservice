@@ -3,8 +3,8 @@ package dto
 import (
 	"time"
 
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
-	"github.com/afteracademy/gomicro/blog-service/api/blog/model"
+	"gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/blog/model"
 	"github.com/afteracademy/goserve/v2/utility"
 	"github.com/go-playground/validator/v10"
 	"go.mongodb.org/mongo-driver/bson/primitive"

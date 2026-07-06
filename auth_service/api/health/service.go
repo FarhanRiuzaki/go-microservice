@@ -3,7 +3,7 @@ package health
 import (
 	"time"
 
-	"github.com/afteracademy/gomicro/auth-service/api/health/dto"
+	"gomicro/auth-service/api/health/dto"
 )
 
 type Service interface {

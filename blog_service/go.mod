@@ -1,4 +1,4 @@
-module github.com/afteracademy/gomicro/blog-service
+module gomicro/blog-service
 
 go 1.25.6
 

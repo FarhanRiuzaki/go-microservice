@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"github.com/afteracademy/gomicro/auth-service/api/user/model"
+	"gomicro/auth-service/api/user/model"
 	"github.com/google/uuid"
 )
 

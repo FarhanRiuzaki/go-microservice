@@ -1,7 +1,7 @@
 package auth
 
 import (
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/auth/message"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/google/uuid"
 )

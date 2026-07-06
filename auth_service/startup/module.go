@@ -3,11 +3,11 @@ package startup
 import (
 	"context"
 
-	"github.com/afteracademy/gomicro/auth-service/api/auth"
-	authMW "github.com/afteracademy/gomicro/auth-service/api/auth/middleware"
-	"github.com/afteracademy/gomicro/auth-service/api/health"
-	"github.com/afteracademy/gomicro/auth-service/api/user"
-	"github.com/afteracademy/gomicro/auth-service/config"
+	"gomicro/auth-service/api/auth"
+	authMW "gomicro/auth-service/api/auth/middleware"
+	"gomicro/auth-service/api/health"
+	"gomicro/auth-service/api/user"
+	"gomicro/auth-service/config"
 	"github.com/afteracademy/goserve/v2/micro"
 	coreMW "github.com/afteracademy/goserve/v2/middleware"
 	"github.com/afteracademy/goserve/v2/network"

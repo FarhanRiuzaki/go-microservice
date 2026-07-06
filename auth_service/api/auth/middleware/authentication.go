@@ -1,9 +1,9 @@
 package middleware
 
 import (
-	"github.com/afteracademy/gomicro/auth-service/api/auth"
-	"github.com/afteracademy/gomicro/auth-service/api/user"
-	"github.com/afteracademy/gomicro/auth-service/common"
+	"gomicro/auth-service/api/auth"
+	"gomicro/auth-service/api/user"
+	"gomicro/auth-service/common"
 	"github.com/afteracademy/goserve/v2/network"
 	"github.com/gin-gonic/gin"
 )

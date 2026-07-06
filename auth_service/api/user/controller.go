@@ -1,8 +1,8 @@
 package user
 
 import (
-	"github.com/afteracademy/gomicro/auth-service/api/auth/message"
-	"github.com/afteracademy/gomicro/auth-service/common"
+	"gomicro/auth-service/api/auth/message"
+	"gomicro/auth-service/common"
 	coredto "github.com/afteracademy/goserve/v2/dto"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/afteracademy/goserve/v2/network"

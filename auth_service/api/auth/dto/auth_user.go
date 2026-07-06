@@ -1,8 +1,8 @@
 package dto
 
 import (
-	userdto "github.com/afteracademy/gomicro/auth-service/api/user/dto"
-	"github.com/afteracademy/gomicro/auth-service/api/user/model"
+	userdto "gomicro/auth-service/api/user/dto"
+	"gomicro/auth-service/api/user/model"
 )
 
 type UserAuth struct {

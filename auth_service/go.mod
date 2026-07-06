@@ -1,4 +1,4 @@
-module github.com/afteracademy/gomicro/auth-service
+module gomicro/auth-service
 
 go 1.25.6
 

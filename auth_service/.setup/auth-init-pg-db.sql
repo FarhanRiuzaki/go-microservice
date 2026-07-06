@@ -142,8 +142,8 @@ ON CONFLICT (code) DO NOTHING;
 -- Insert Admin User
 INSERT INTO users (name, email, password, status, created_at, updated_at)
 VALUES (
-    'Admin', 
-    'admin@afteracademy.com', 
+'Farhan riuzaki',
+'admin@mail.com',
     '$2a$10$psWmSrmtyZYvtIt/FuJL1OLqsK3iR1fZz5.wUYFuSNkkt.EOX9mLa',
     true, 
     NOW(), 
@@ -156,5 +156,5 @@ INSERT INTO user_roles (user_id, role_id)
 SELECT u.id, r.id
 FROM users u
 CROSS JOIN roles r
-WHERE u.email = 'admin@afteracademy.com'
+WHERE u.email = 'admin@mail.com'
 ON CONFLICT DO NOTHING;

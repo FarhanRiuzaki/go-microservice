@@ -3,7 +3,7 @@ package common
 import (
 	"errors"
 
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/auth/message"
 	"github.com/gin-gonic/gin"
 )
 

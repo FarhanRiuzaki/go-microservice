@@ -3,8 +3,8 @@ package blogs
 import (
 	"time"
 
-	"github.com/afteracademy/gomicro/blog-service/api/blog/model"
-	"github.com/afteracademy/gomicro/blog-service/api/blogs/dto"
+	"gomicro/blog-service/api/blog/model"
+	"gomicro/blog-service/api/blogs/dto"
 	coredto "github.com/afteracademy/goserve/v2/dto"
 	"github.com/afteracademy/goserve/v2/mongo"
 	"github.com/afteracademy/goserve/v2/network"

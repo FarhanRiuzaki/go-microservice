@@ -1,7 +1,7 @@
 package blogs
 
 import (
-	"github.com/afteracademy/gomicro/blog-service/api/blogs/dto"
+	"gomicro/blog-service/api/blogs/dto"
 	coredto "github.com/afteracademy/goserve/v2/dto"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/afteracademy/goserve/v2/network"

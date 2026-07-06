@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/afteracademy/gomicro/auth-service/config"
+	"gomicro/auth-service/config"
 	"github.com/afteracademy/goserve/v2/micro"
 	"github.com/afteracademy/goserve/v2/network"
 	"github.com/afteracademy/goserve/v2/postgres"

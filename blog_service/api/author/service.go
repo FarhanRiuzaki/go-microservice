@@ -3,12 +3,12 @@ package author
 import (
 	"time"
 
-	"github.com/afteracademy/gomicro/blog-service/api/auth/message"
-	"github.com/afteracademy/gomicro/blog-service/api/author/dto"
-	"github.com/afteracademy/gomicro/blog-service/api/blog"
-	blogDto "github.com/afteracademy/gomicro/blog-service/api/blog/dto"
-	"github.com/afteracademy/gomicro/blog-service/api/blog/model"
-	"github.com/afteracademy/gomicro/blog-service/utils"
+	"gomicro/blog-service/api/auth/message"
+	"gomicro/blog-service/api/author/dto"
+	"gomicro/blog-service/api/blog"
+	blogDto "gomicro/blog-service/api/blog/dto"
+	"gomicro/blog-service/api/blog/model"
+	"gomicro/blog-service/utils"
 	coredto "github.com/afteracademy/goserve/v2/dto"
 	"github.com/afteracademy/goserve/v2/mongo"
 	"github.com/afteracademy/goserve/v2/network"
