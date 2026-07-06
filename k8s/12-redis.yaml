@@ -1,0 +1,72 @@
+# One Redis per service — cache isolation follows the database-per-service rule.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-auth
+  namespace: gomicro
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis-auth }
+  template:
+    metadata:
+      labels: { app: redis-auth }
+    spec:
+      containers:
+        - name: redis
+          image: redis:8.4.0
+          command: ["redis-server", "--bind", "0.0.0.0", "--save", "20", "1", "--loglevel", "warning", "--requirepass", "changeit"]
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            tcpSocket: { port: 6379 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-auth # matches REDIS_HOST in auth_service/.env
+  namespace: gomicro
+spec:
+  selector: { app: redis-auth }
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-blog
+  namespace: gomicro
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis-blog }
+  template:
+    metadata:
+      labels: { app: redis-blog }
+    spec:
+      containers:
+        - name: redis
+          image: redis:8.4.0
+          command: ["redis-server", "--bind", "0.0.0.0", "--save", "20", "1", "--loglevel", "warning", "--requirepass", "changeit"]
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            tcpSocket: { port: 6379 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-blog # matches REDIS_HOST in blog_service/.env
+  namespace: gomicro
+spec:
+  selector: { app: redis-blog }
+  ports:
+    - port: 6379

@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nats
+  namespace: gomicro
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: nats }
+  template:
+    metadata:
+      labels: { app: nats }
+    spec:
+      containers:
+        - name: nats
+          image: nats:2.12.3
+          ports:
+            - containerPort: 4222 # clients
+            - containerPort: 8222 # http monitoring
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8222 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nats # matches NATS_URL host in both services' .env
+  namespace: gomicro
+spec:
+  selector: { app: nats }
+  ports:
+    - name: client
+      port: 4222
+    - name: monitoring
+      port: 8222

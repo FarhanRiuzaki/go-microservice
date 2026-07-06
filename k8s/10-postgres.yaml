@@ -1,0 +1,64 @@
+# Demo-grade: Deployment + PVC. Production would use a StatefulSet
+# (stable identity, ordered rollout) or a managed DB (Cloud SQL).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: gomicro
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: gomicro
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # single writer + RWO volume: never run two instances
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.1
+          envFrom:
+            - secretRef: { name: auth-env } # provides POSTGRES_USER/PASSWORD/DB
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: postgres-data }
+        - name: init
+          configMap: { name: pg-init }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres # DNS name must match DB_HOST in auth_service/.env
+  namespace: gomicro
+spec:
+  selector: { app: postgres }
+  ports:
+    - port: 5432

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: gomicro
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: auth }
+  template:
+    metadata:
+      labels: { app: auth }
+    spec:
+      containers:
+        - name: auth
+          # Image published by the auth-service CI workflow
+          image: ghcr.io/farhanriuzaki/go-microservice/auth-service:latest
+          envFrom:
+            - secretRef: { name: auth-env } # overrides baked .env via viper AutomaticEnv
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: keys
+              mountPath: /home/gouser/project/keys # RSA keys mounted, never baked in image
+              readOnly: true
+          # Same /health endpoint Kong's health check probes — reused as K8s probes.
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+      volumes:
+        - name: keys
+          secret: { secretName: auth-keys }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth # DNS name referenced by kong.yml upstream target auth:8000
+  namespace: gomicro
+spec:
+  selector: { app: auth }
+  ports:
+    - port: 8000

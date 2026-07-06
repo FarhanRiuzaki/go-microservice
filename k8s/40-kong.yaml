@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: gomicro
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: kong }
+  template:
+    metadata:
+      labels: { app: kong }
+    spec:
+      containers:
+        - name: kong
+          # Custom image (Kong + Go API-key plugin) published by the kong CI workflow.
+          # kong.yml inside the image targets auth:8000 / blog:8000 — those resolve
+          # to the K8s Services of the same name in this namespace.
+          image: ghcr.io/farhanriuzaki/go-microservice/kong:latest
+          ports:
+            - containerPort: 8000 # proxy
+            - containerPort: 8001 # admin api (cluster-internal only)
+            - containerPort: 8002 # manager gui (cluster-internal only)
+            - containerPort: 8100 # status/metrics
+          readinessProbe:
+            httpGet: { path: /status, port: 8100 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+# Public entry point: cloud LoadBalancer → Kong proxy.
+# Admin/Manager stay ClusterIP-only; reach them via kubectl port-forward.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-proxy
+  namespace: gomicro
+spec:
+  type: LoadBalancer
+  selector: { app: kong }
+  ports:
+    - name: proxy
+      port: 80
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-internal
+  namespace: gomicro
+spec:
+  selector: { app: kong }
+  ports:
+    - name: admin
+      port: 8001
+    - name: manager
+      port: 8002
+    - name: status
+      port: 8100
